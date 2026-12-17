@@ -1,5 +1,15 @@
 local SAVE_FILE = "hero.dat"
-local MENU = {"Hero", "Feed", "Rest", "Train", "Adventure"}
+local LANG_FILE = "language.dat"
+local LANG = "ru"
+
+local MENU = {
+  {ru="Герой", uk="Герой", id="Hero"},
+  {ru="Кормить", uk="Годувати", id="Feed"},
+  {ru="Отдых", uk="Відпочинок", id="Rest"},
+  {ru="Тренировка", uk="Тренування", id="Train"},
+  {ru="Приключение", uk="Пригода", id="Adventure"},
+  {ru="Язык: RU", uk="Мова: UK", id="Language"}
+}
 
 local hero = {
   name = "Wisp",
@@ -14,7 +24,12 @@ local hero = {
 
 local screen = "home"
 local menu_index = 1
-local message = "A new journey begins."
+local message = "Путешествие начинается!"
+
+local function tr(ru, uk)
+  if LANG == "uk" then return uk end
+  return ru
+end
 
 local function clamp(value, low, high)
   if value < low then return low end
@@ -28,9 +43,13 @@ local function save()
     hero.hunger, hero.energy, hero.mood, hero.xp
   }, "|")
   unidex.data.write(SAVE_FILE, raw)
+  unidex.data.write(LANG_FILE, LANG)
 end
 
 local function load()
+  local saved_lang = unidex.data.read(LANG_FILE)
+  if saved_lang == "ru" or saved_lang == "uk" then LANG = saved_lang end
+
   local raw = unidex.data.read(SAVE_FILE)
   if not raw or raw == "" then
     save()
@@ -54,57 +73,77 @@ local function load()
   end
 end
 
-local function bar(x, y, label, value)
+local function draw_bar(x, y, label, value)
   unidex.text(x, y, label, "small")
-  unidex.rect(x + 48, y + 1, 82, 7)
-  if value > 0 then
-    unidex.fill(x + 49, y + 2, math.floor(80 * value / 100), 5)
-  end
-  unidex.text(x + 136, y, tostring(value) .. "%", "small")
+  unidex.rect(x + 55, y - 7, 91, 9)
+  local width = math.floor(87 * clamp(value, 0, 100) / 100)
+  if width > 0 then unidex.fill(x + 57, y - 5, width, 5) end
+  unidex.text(x + 151, y, tostring(value), "tiny")
+end
+
+local function draw_wisp(cx, top)
+  -- Original monochrome pixel creature, designed for the 200x200 panel.
+  unidex.fill(cx - 13, top + 8, 26, 7)
+  unidex.fill(cx - 19, top + 15, 38, 20)
+  unidex.fill(cx - 15, top + 35, 30, 9)
+  unidex.fill(cx - 9, top + 44, 18, 5)
+  -- Eyes and a small glowing core are left white.
+  unidex.fill(cx - 10, top + 21, 6, 7, "white")
+  unidex.fill(cx + 4, top + 21, 6, 7, "white")
+  unidex.fill(cx - 7, top + 23, 2, 3)
+  unidex.fill(cx + 7, top + 23, 2, 3)
+  unidex.fill(cx - 3, top + 33, 6, 3, "white")
+  -- Floating sparks.
+  unidex.fill(cx - 27, top + 12, 3, 3)
+  unidex.fill(cx + 24, top + 29, 3, 3)
+  unidex.fill(cx + 17, top + 4, 2, 2)
 end
 
 local function draw_home()
-  unidex.header("PocketPet", "Lv." .. tostring(hero.level))
-  unidex.centered(48, hero.name, "medium")
-  unidex.centered(68, "THE WANDERER", "small")
-  unidex.rect(76, 78, 48, 48)
-  unidex.line(88, 97, 100, 85)
-  unidex.line(100, 85, 112, 97)
-  unidex.line(88, 97, 100, 111)
-  unidex.line(100, 111, 112, 97)
-  unidex.centered(140, "A small soul, a vast world.", "small")
-  unidex.hints("Menu", "Hero", "Status")
+  unidex.header("POCKETPET", "Lv." .. tostring(hero.level))
+  unidex.centered(39, hero.name, "large")
+  draw_wisp(100, 48)
+  unidex.centered(111, tr("ДУХ-СТРАННИК", "ДУХ-МАНДРІВНИК"), "tiny")
+  unidex.rect(12, 121, 176, 25)
+  unidex.text(18, 138, "HP", "tiny")
+  unidex.fill(39, 130, math.floor(44 * hero.hp / 100), 5)
+  unidex.rect(38, 129, 46, 7)
+  unidex.text(94, 138, tr("СЫТ", "СИТ"), "tiny")
+  unidex.fill(121, 130, math.floor(44 * hero.hunger / 100), 5)
+  unidex.rect(120, 129, 46, 7)
+  unidex.hints(tr("Меню", "Меню"), tr("Герой", "Герой"), tr("Статус", "Стан"))
 end
 
 local function draw_hero()
-  unidex.header("Hero", "Lv." .. tostring(hero.level))
-  unidex.text(12, 43, hero.name .. " / " .. hero.class, "small")
-  bar(12, 63, "HP", hero.hp)
-  bar(12, 84, "Hunger", hero.hunger)
-  bar(12, 105, "Energy", hero.energy)
-  bar(12, 126, "Mood", hero.mood)
-  unidex.text(12, 148, "XP: " .. tostring(hero.xp) .. "/100", "small")
-  unidex.hints("Back", "Menu", "Status")
+  unidex.header(tr("ГЕРОЙ", "ГЕРОЙ"), "Lv." .. tostring(hero.level))
+  unidex.text(12, 39, hero.name .. " / " .. tr("Странник", "Мандрівник"), "small")
+  draw_bar(12, 59, "HP", hero.hp)
+  draw_bar(12, 80, tr("Сыт", "Ситість"), hero.hunger)
+  draw_bar(12, 101, tr("Энерг.", "Енергія"), hero.energy)
+  draw_bar(12, 122, tr("Настр.", "Настрій"), hero.mood)
+  unidex.text(12, 151, "XP " .. tostring(hero.xp) .. "/100", "small")
+  unidex.hints(tr("Назад", "Назад"), tr("Меню", "Меню"), tr("Статус", "Стан"))
 end
 
 local function draw_menu()
-  unidex.header("Actions", tostring(menu_index) .. "/" .. tostring(#MENU))
+  unidex.header(tr("ДЕЙСТВИЯ", "ДІЇ"), tostring(menu_index) .. "/" .. tostring(#MENU))
   for i, item in ipairs(MENU) do
-    local y = 45 + (i - 1) * 22
+    local y = 35 + (i - 1) * 20
     if i == menu_index then
-      unidex.rect(10, y - 14, 180, 19)
-      unidex.text(18, y, "> " .. item, "small")
+      unidex.rect(10, y - 13, 180, 18)
+      unidex.text(17, y, ">", "small")
+      unidex.text(31, y, item[LANG], "small")
     else
-      unidex.text(18, y, item, "small")
+      unidex.text(31, y, item[LANG], "small")
     end
   end
-  unidex.hints("Next", "Choose", "Back")
+  unidex.hints(tr("Далее", "Далі"), tr("Выбрать", "Обрати"), tr("Назад", "Назад"))
 end
 
 local function draw_message()
-  unidex.header("PocketPet")
-  unidex.wrap(18, 54, 164, message, 5, "small")
-  unidex.hints("Home", "OK", "Home")
+  unidex.header("POCKETPET")
+  unidex.wrap(16, 54, 168, message, 5, "small")
+  unidex.hints(tr("Домой", "Додому"), tr("OK", "OK"), tr("Домой", "Додому"))
 end
 
 function onEnter()
@@ -150,17 +189,17 @@ function onB()
   elseif screen == "hero" then
     screen = "menu"
   elseif screen == "menu" then
-    local action = MENU[menu_index]
+    local action = MENU[menu_index].id
     if action == "Hero" then
       screen = "hero"
     elseif action == "Feed" then
       hero.hunger = clamp(hero.hunger + 20, 0, 100)
       hero.mood = clamp(hero.mood + 3, 0, 100)
-      show_message(hero.name .. " enjoyed a small meal.")
+      show_message(tr("Wisp с удовольствием поел.", "Wisp із задоволенням поїв."))
     elseif action == "Rest" then
       hero.energy = clamp(hero.energy + 25, 0, 100)
       hero.hp = clamp(hero.hp + 5, 0, 100)
-      show_message(hero.name .. " feels refreshed.")
+      show_message(tr("Wisp восстановил силы.", "Wisp відновив сили."))
     elseif action == "Train" then
       hero.energy = clamp(hero.energy - 10, 0, 100)
       hero.xp = hero.xp + 10
@@ -168,12 +207,16 @@ function onB()
         hero.xp = hero.xp - 100
         hero.level = hero.level + 1
         hero.hp = 100
-        show_message("Level up! " .. hero.name .. " reached level " .. tostring(hero.level) .. ".")
+        show_message(tr("Новый уровень! Wisp достиг уровня ", "Новий рівень! Wisp досяг рівня ") .. tostring(hero.level) .. ".")
       else
-        show_message("Training complete. +" .. "10 XP.")
+        show_message(tr("Тренировка завершена. +10 XP.", "Тренування завершено. +10 XP."))
       end
+    elseif action == "Adventure" then
+      show_message(tr("Приключения скоро откроются.", "Пригоди скоро відкриються."))
     else
-      show_message("Adventure mode is coming soon.")
+      if LANG == "ru" then LANG = "uk" else LANG = "ru" end
+      save()
+      show_message(tr("Язык изменён на русский.", "Мову змінено на українську."))
     end
   else
     screen = "home"
