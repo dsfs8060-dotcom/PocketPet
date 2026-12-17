@@ -65,14 +65,14 @@ end
 
 local function draw_home()
   unidex.header("PocketPet", "Lv." .. tostring(hero.level))
-  unidex.centered(34, hero.name, "medium")
-  unidex.centered(58, "THE WANDERER", "small")
-  unidex.rect(76, 72, 48, 48)
-  unidex.line(88, 91, 100, 79)
-  unidex.line(100, 79, 112, 91)
-  unidex.line(88, 91, 100, 105)
-  unidex.line(100, 105, 112, 91)
-  unidex.centered(130, "A small soul, a vast world.", "small")
+  unidex.centered(48, hero.name, "medium")
+  unidex.centered(68, "THE WANDERER", "small")
+  unidex.rect(76, 78, 48, 48)
+  unidex.line(88, 97, 100, 85)
+  unidex.line(100, 85, 112, 97)
+  unidex.line(88, 97, 100, 111)
+  unidex.line(100, 111, 112, 97)
+  unidex.centered(140, "A small soul, a vast world.", "small")
   unidex.hints("Menu", "Hero", "Status")
 end
 
@@ -93,7 +93,7 @@ local function draw_menu()
     local y = 38 + (i - 1) * 23
     if i == menu_index then
       unidex.fill(12, y - 3, 176, 19)
-      unidex.text(18, y, "> " .. item, 1, "white")
+      unidex.text(18, y, "> " .. item, "small", "white")
     else
       unidex.text(18, y, item, "small")
     end
