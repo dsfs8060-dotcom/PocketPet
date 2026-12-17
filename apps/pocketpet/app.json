@@ -1,0 +1,11 @@
+{
+  "id": "pocketpet",
+  "name": "PocketPet",
+  "version": "0.1.0",
+  "author": "dsfs8060-dotcom",
+  "description": "A dark-fantasy pocket hero and RPG companion.",
+  "api": 1,
+  "type": "app",
+  "permissions": [],
+  "category": "fun"
+}
