@@ -78,22 +78,22 @@ end
 
 local function draw_hero()
   unidex.header("Hero", "Lv." .. tostring(hero.level))
-  unidex.text(12, 31, hero.name .. " / " .. hero.class, "small")
-  bar(12, 52, "HP", hero.hp)
-  bar(12, 72, "Hunger", hero.hunger)
-  bar(12, 92, "Energy", hero.energy)
-  bar(12, 112, "Mood", hero.mood)
-  unidex.text(12, 139, "XP: " .. tostring(hero.xp) .. "/100", "small")
+  unidex.text(12, 43, hero.name .. " / " .. hero.class, "small")
+  bar(12, 63, "HP", hero.hp)
+  bar(12, 84, "Hunger", hero.hunger)
+  bar(12, 105, "Energy", hero.energy)
+  bar(12, 126, "Mood", hero.mood)
+  unidex.text(12, 148, "XP: " .. tostring(hero.xp) .. "/100", "small")
   unidex.hints("Back", "Menu", "Status")
 end
 
 local function draw_menu()
   unidex.header("Actions", tostring(menu_index) .. "/" .. tostring(#MENU))
   for i, item in ipairs(MENU) do
-    local y = 38 + (i - 1) * 23
+    local y = 45 + (i - 1) * 22
     if i == menu_index then
-      unidex.fill(12, y - 3, 176, 19)
-      unidex.text(18, y, "> " .. item, "small", "white")
+      unidex.rect(10, y - 14, 180, 19)
+      unidex.text(18, y, "> " .. item, "small")
     else
       unidex.text(18, y, item, "small")
     end
