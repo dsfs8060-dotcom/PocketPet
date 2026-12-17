@@ -55,35 +55,35 @@ local function load()
 end
 
 local function bar(x, y, label, value)
-  unidex.text(x, y, label, 1)
+  unidex.text(x, y, label, "small")
   unidex.rect(x + 48, y + 1, 82, 7)
   if value > 0 then
     unidex.fill(x + 49, y + 2, math.floor(80 * value / 100), 5)
   end
-  unidex.text(x + 136, y, tostring(value) .. "%", 1)
+  unidex.text(x + 136, y, tostring(value) .. "%", "small")
 end
 
 local function draw_home()
   unidex.header("PocketPet", "Lv." .. tostring(hero.level))
-  unidex.centered(34, hero.name, 2)
-  unidex.centered(58, "THE WANDERER", 1)
+  unidex.centered(34, hero.name, "medium")
+  unidex.centered(58, "THE WANDERER", "small")
   unidex.rect(76, 72, 48, 48)
   unidex.line(88, 91, 100, 79)
   unidex.line(100, 79, 112, 91)
   unidex.line(88, 91, 100, 105)
   unidex.line(100, 105, 112, 91)
-  unidex.centered(130, "A small soul, a vast world.", 1)
+  unidex.centered(130, "A small soul, a vast world.", "small")
   unidex.hints("Menu", "Hero", "Status")
 end
 
 local function draw_hero()
   unidex.header("Hero", "Lv." .. tostring(hero.level))
-  unidex.text(12, 31, hero.name .. " / " .. hero.class, 1)
+  unidex.text(12, 31, hero.name .. " / " .. hero.class, "small")
   bar(12, 52, "HP", hero.hp)
   bar(12, 72, "Hunger", hero.hunger)
   bar(12, 92, "Energy", hero.energy)
   bar(12, 112, "Mood", hero.mood)
-  unidex.text(12, 139, "XP: " .. tostring(hero.xp) .. "/100", 1)
+  unidex.text(12, 139, "XP: " .. tostring(hero.xp) .. "/100", "small")
   unidex.hints("Back", "Menu", "Status")
 end
 
@@ -95,7 +95,7 @@ local function draw_menu()
       unidex.fill(12, y - 3, 176, 19)
       unidex.text(18, y, "> " .. item, 1, "white")
     else
-      unidex.text(18, y, item, 1)
+      unidex.text(18, y, item, "small")
     end
   end
   unidex.hints("Next", "Choose", "Back")
@@ -103,7 +103,7 @@ end
 
 local function draw_message()
   unidex.header("PocketPet")
-  unidex.wrap(18, 54, 164, message, 5, 1)
+  unidex.wrap(18, 54, 164, message, 5, "small")
   unidex.hints("Home", "OK", "Home")
 end
 
