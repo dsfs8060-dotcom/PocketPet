@@ -100,6 +100,11 @@ inline const char *checkValue(const std::string &name, const std::string &value)
     return phonetext::startsWith(value, "sk-") ? "That looks like a key. This box takes a model name." : nullptr;
   if (name == "gh_repo") return repoLike(value) ? nullptr : "The repo should look like owner/name.";
   if (name == "cal_url") return linkLike(value) ? nullptr : "The link should start with https:// or webcal://.";
+  if (name == "voice_token") {
+    for (char c : value)
+      if (!isalnum((unsigned char)c) && c != '_' && c != '-' && c != '.') return "Use only letters, numbers, - or _ in the Voice Chat token.";
+    return value.size() >= 24 ? nullptr : "The Voice Chat token looks too short.";
+  }
   if (endsWith(name, "_ca")) return base64Like(value) ? nullptr : "That isn't a certificate.";
   return nullptr;
 }

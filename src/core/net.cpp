@@ -226,7 +226,9 @@ int netHttps(const char *host, const char *method, const char *path, const Strin
              const NetPart *parts, int nParts, String &body, size_t maxBody) {
   body = "";
   return request(host, method, path, headers, parts, nParts, [&](const uint8_t *p, size_t n) {
-    for (size_t i = 0; i < n && body.length() < maxBody; i++) body += (char)p[i];
+    const size_t room = maxBody - body.length();
+    const size_t take = min(n, room);
+    if (take) body.concat((const char *)p, take);
     return true;
   });
 }

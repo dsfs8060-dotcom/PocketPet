@@ -1,0 +1,136 @@
+name: Voice Chat firmware
+
+on:
+  push:
+    branches: [feature/voice-chat]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: voicechat-firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build firmware
+        run: pio run -e epaper154
+      - name: Make browser installer files
+        shell: bash
+        run: |
+          set -e
+          out=voicechat-firmware
+          mkdir -p "$out"
+          b=.pio/build/epaper154
+          cp "$b/bootloader.bin" "$b/partitions.bin" "$b/firmware.bin" "$out/"
+          cp ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin "$out/"
+          python3 - "$out" <<'PY'
+          import hashlib, json, os, sys
+          out = sys.argv[1]
+          parts = [("bootloader.bin", 0x0), ("partitions.bin", 0x8000),
+                   ("boot_app0.bin", 0xE000), ("firmware.bin", 0x10000)]
+          def manifest(items, erase):
+              return {"name": "unidex-voice-chat", "version": "voice-chat",
+                      "new_install_prompt_erase": erase, "new_install_improv_wait_time": 0,
+                      "builds": [{"chipFamily": "ESP32-S3",
+                                  "parts": [{"path": p, "offset": o} for p, o in items]}]}
+          with open(os.path.join(out, "install.json"), "w") as f:
+              json.dump(manifest(parts, True), f, indent=2)
+          update = manifest([p for p in parts if p[0] in ("boot_app0.bin", "firmware.bin")], False)
+          data = open(os.path.join(out, "firmware.bin"), "rb").read()
+          update["size"] = len(data)
+          update["sha256"] = hashlib.sha256(data).hexdigest()
+          with open(os.path.join(out, "update.json"), "w") as f:
+              json.dump(update, f, indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unidex-voicechat-browser-installer
+          path: voicechat-firmware/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Prepare the browser installer page
+        shell: bash
+        run: |
+          set -e
+          mkdir -p pages/firmware
+          cp voicechat-firmware/* pages/firmware/
+          mkdir -p pages/setup
+          cp -R site/. pages/setup/
+          rm -rf pages/setup/firmware
+          mkdir -p pages/setup/firmware
+          cp voicechat-firmware/* pages/setup/firmware/
+          cat > pages/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>UniDex Voice Chat installer</title>
+            <script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+            <style>
+              body{font:16px system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 20px;line-height:1.55;color:#242424}
+              h1{line-height:1.15}section{border:1px solid #ddd;border-radius:14px;padding:20px;margin:20px 0}
+              button{font:600 16px system-ui;padding:12px 20px;border:0;border-radius:8px;cursor:pointer;background:#222;color:white;width:100%}
+              .muted{color:#555}.warn{color:#8a2c20}
+              esp-web-install-button{display:block;margin-top:18px}
+            </style>
+          </head>
+          <body>
+            <h1>UniDex Voice Chat</h1>
+            <p>Browser firmware installer for the Waveshare ESP32-S3-ePaper-1.54 V2.</p>
+            <p><a href="setup/setup.html">Configure Wi-Fi and the private Voice Chat token over USB</a>.</p>
+            <ol>
+              <li>Use Chrome or Edge on Windows.</li>
+              <li>Connect the board with a USB-C data cable and wake its screen.</li>
+              <li>Choose <b>USB JTAG/serial debug unit</b> in the browser's port picker.</li>
+            </ol>
+            <section>
+              <h2>Update existing UniDex</h2>
+              <p>Recommended. Replaces the firmware but keeps saved Wi-Fi, keys, settings and SD-card files.</p>
+              <esp-web-install-button manifest="firmware/update.json">
+                <button slot="activate">Update and keep my data</button>
+                <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
+                <span slot="not-allowed">Open this page over HTTPS.</span>
+              </esp-web-install-button>
+            </section>
+            <section>
+              <h2 class="warn">New installation</h2>
+              <p class="warn">This erases the device's flash settings, including saved Wi-Fi credentials and API keys. Your SD card is separate.</p>
+              <esp-web-install-button manifest="firmware/install.json">
+                <button slot="activate">Install from scratch</button>
+                <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
+                <span slot="not-allowed">Open this page over HTTPS.</span>
+              </esp-web-install-button>
+            </section>
+          </body>
+          </html>
+          HTML
+          cp pages/index.html pages/setup/index.html
+          sed -i 's|href="setup/setup.html"|href="setup.html"|' pages/setup/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

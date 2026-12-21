@@ -351,6 +351,7 @@ body.first .nav{display:none}.more{color:var(--accent);font-weight:600;text-deco
 <label class="field"><span>Folder</span><input class="input" id="gh_dir" maxlength="64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
 <label class="field"><span>Token <i>(fine-grained, Contents: read and write)</i></span><input class="input" id="gh_token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
 <button class="btn" data-save="github">Save</button><p class="say" id="githubSay" role="status"></p></div>
+<div class="card" id="cVoice"><div class="ch"><i class="ic lilac"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7v10M16 7v10M4 10v4M20 10v4"/></svg></i><div><div class="hrow"><h2>Voice Chat</h2><span class="tag" id="voiceTag"></span></div><p class="hint">Private token for your self-hosted voice assistant.</p></div></div><label class="field"><span>Device token</span><input class="input" id="voice_token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128"></label><button class="btn" data-save="voicechat">Save</button><p class="say" id="voicechatSay" role="status"></p></div>
 <div class="card hidden" id="calCard"><div class="ch"><i class="ic lilac"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><div><div class="hrow"><h2>Calendar link</h2><span class="tag" id="calendarTag"></span></div><p class="hint">Your calendar’s private address (iCal, .ics or webcal://), so your unidex fetches your timetable itself.</p></div></div>
 <label class="field"><span>Link</span><input class="input" id="cal_url" type="password" maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <button class="btn" data-save="calendar">Save</button><p class="say" id="calendarSay" role="status"></p></div>
@@ -554,7 +555,7 @@ var e=el('button','btn','Edit');e.onclick=function(){editNet(n.slot)};var x=el('
 r.appendChild(e);r.appendChild(x);box.appendChild(r)});
 if(!a.length&&editing==-1)editNet(-1,1);
 $('addNet').classList.toggle('hidden',a.length>=SLOTS||editing!=-1);
-['openai_key','openai_key2','elevenlabs_key','anthropic_key','gh_token','cal_url'].forEach(function(n){var c=C(n.replace('2',''));$(n).value='';
+['openai_key','openai_key2','elevenlabs_key','anthropic_key','gh_token','cal_url','voice_token'].forEach(function(n){var c=C(n.replace('2',''));$(n).value='';
 $(n).placeholder=c.set?'Saved, ends in '+c.v+'. Blank keeps it':'Paste it here'});
 setRadio('transcribe',C('transcribe').v||'openai');$('note_lang').value=C('note_lang').v||'';setRadio('cleanup',C('cleanup').v||'openai');$('cleanup_model').value=C('cleanup_model').v;
 $('gh_on').checked=C('gh_on').v=='1';$('gh_repo').value=C('gh_repo').v;$('gh_branch').value=C('gh_branch').v||'main';$('gh_dir').value=C('gh_dir').v||'VoiceNotes';
@@ -610,13 +611,13 @@ cleanup:function(){var c=radio('cleanup'),v={cleanup:c};if(c!='off')v.cleanup_mo
 if(c=='anthropic'&&typed('anthropic_key'))v.anthropic_key=typed('anthropic_key');if(c=='openai'&&typed('openai_key2'))v.openai_key=typed('openai_key2');return v},
 github:function(){var v={gh_on:$('gh_on').checked?'1':'0',gh_repo:typed('gh_repo'),gh_branch:typed('gh_branch'),gh_dir:typed('gh_dir')};
 if(typed('gh_token'))v.gh_token=typed('gh_token');return v},
-calendar:function(){return typed('cal_url')?{cal_url:typed('cal_url')}:{}}};
+calendar:function(){return typed('cal_url')?{cal_url:typed('cal_url')}:{ }},voicechat:function(){return typed('voice_token')?{voice_token:typed('voice_token')}:{}}};
 function check(g){var k=typed('openai_key')||typed('openai_key2');
 if((g=='transcribe'||g=='cleanup')&&k&&k.indexOf('sk-'))return'OpenAI keys start with sk-.';
 if(g=='cleanup'&&/^sk-/.test(typed('cleanup_model')))return'That looks like a key. This box takes a model name, like gpt-4o-mini.';
 if(g=='github'&&typed('gh_repo')&&!/^[\w.-]+\/[\w.-]+$/.test(typed('gh_repo')))return'The repo should look like owner/name.';
 if(g=='github'&&$('gh_on').checked&&!typed('gh_repo'))return'Type the repo first.';
-if(g=='calendar'&&typed('cal_url')&&!/^(webcals?|https?):\/\/\S+$/i.test(typed('cal_url')))return'The link should start with https:// or webcal://.';return''}
+if(g=='calendar'&&typed('cal_url')&&!/^(webcals?|https?):\/\/\S+$/i.test(typed('cal_url')))return'The link should start with https:// or webcal://.';if(g=='voicechat'&&typed('voice_token')&&!/^[A-Za-z0-9_.-]{24,128}$/.test(typed('voice_token')))return'The Voice Chat token looks invalid.';return''}
 document.querySelectorAll('[data-save]').forEach(function(b){b.onclick=function(){var g=b.dataset.save,say=g+'Say',p=check(g),v=GROUPS[g]();
 if(p)return tell(say,p,'bad');if(!Object.keys(v).length)return tell(say,'Nothing to save yet. Type it in first.','bad');
 busy(b,true);post('/set',v).then(loadSetup).then(function(){tell(say,'');saved(b)},function(e){busy(b,false);tell(say,e.message,'bad')})}});

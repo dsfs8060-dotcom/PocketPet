@@ -225,6 +225,15 @@
       </div>
 
       <div class="card">
+        <h3>UniDex Voice Chat <span class="saved" id="voiceSaved"></span></h3>
+        <label for="voice_token">Device token <span class="hint">(kept on this device only)</span></label>
+        <input id="voice_token" type="password" autocomplete="off" spellcheck="false" maxlength="128">
+        <p class="note">Paste the private device token configured on your UniDex Voice VPS. It is sent over USB to the device and is never added to the firmware source.</p>
+        <div class="buttons"><button data-save="voice">Save</button></div>
+        <p class="status" id="voiceStatus"></p>
+      </div>
+
+      <div class="card">
         <h3>Calendar <span class="saved" id="calendarSaved"></span></h3>
         <label for="cal_url">Calendar link <span class="hint">(.ics, private)</span></label>
         <input id="cal_url" type="password" autocomplete="off" spellcheck="false" maxlength="256">
