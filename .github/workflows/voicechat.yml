@@ -120,6 +120,7 @@ jobs:
           </html>
           HTML
           cp pages/index.html pages/setup/index.html
+          sed -i 's|href="setup/setup.html"|href="setup.html"|' pages/setup/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages
