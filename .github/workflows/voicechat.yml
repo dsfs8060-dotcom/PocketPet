@@ -64,6 +64,12 @@ jobs:
           set -e
           mkdir -p pages/firmware
           cp voicechat-firmware/* pages/firmware/
+          mkdir -p pages/setup
+          cp -R site/. pages/setup/
+          cp pages/index.html pages/setup/index.html
+          rm -rf pages/setup/firmware
+          mkdir -p pages/setup/firmware
+          cp voicechat-firmware/* pages/setup/firmware/
           cat > pages/index.html <<'HTML'
           <!doctype html>
           <html lang="en">
@@ -83,6 +89,7 @@ jobs:
           <body>
             <h1>UniDex Voice Chat</h1>
             <p>Browser firmware installer for the Waveshare ESP32-S3-ePaper-1.54 V2.</p>
+            <p><a href="setup/setup.html">Configure Wi-Fi and the private Voice Chat token over USB</a>.</p>
             <ol>
               <li>Use Chrome or Edge on Windows.</li>
               <li>Connect the board with a USB-C data cable and wake its screen.</li>
