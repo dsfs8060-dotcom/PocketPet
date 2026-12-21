@@ -66,7 +66,6 @@ jobs:
           cp voicechat-firmware/* pages/firmware/
           mkdir -p pages/setup
           cp -R site/. pages/setup/
-          cp pages/index.html pages/setup/index.html
           rm -rf pages/setup/firmware
           mkdir -p pages/setup/firmware
           cp voicechat-firmware/* pages/setup/firmware/
@@ -116,6 +115,7 @@ jobs:
           </body>
           </html>
           HTML
+          cp pages/index.html pages/setup/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages
