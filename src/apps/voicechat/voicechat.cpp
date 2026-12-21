@@ -1,4 +1,23 @@
 #include "voicechat.h"
+
+#if UNIDEX_EMU
+// The browser emulator has no microphone, speaker or ESP32 TLS stack. Keep the launcher
+// entry visible there, but leave the hardware-only implementation out of the WASM build.
+#include "../../core/theme.h"
+
+static void draw() {
+  drawHeader("Voice Chat");
+  drawEmpty("Use on device", "Microphone and speaker", "need ESP32 hardware");
+  drawHints("", "", "");
+}
+static void onEnter() {}
+static Redraw onButton(Event e) { return e == Event::AShort ? Redraw::Exit : Redraw::None; }
+static Redraw onBack() { return Redraw::Exit; }
+extern const App voiceChatApp = {"Voice Chat", ICON_APPS, onEnter, onButton, draw, nullptr, onBack,
+                                 nullptr, nullptr, false, nullptr};
+
+#else
+#include <Arduino.h>
 #include <ArduinoJson.h>
 #include <mbedtls/base64.h>
 #include <esp_heap_caps.h>
@@ -295,3 +314,5 @@ static Redraw onButton(Event e) {
 static Redraw onBack() { return Redraw::Exit; }
 extern const App voiceChatApp = {"Voice Chat", ICON_VOICE, onEnter, onButton, draw, nullptr, onBack,
                                  nullptr, nullptr, false, nullptr};
+
+#endif  // !UNIDEX_EMU
