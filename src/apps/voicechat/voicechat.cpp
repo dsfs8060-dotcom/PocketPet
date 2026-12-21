@@ -259,8 +259,8 @@ static void listen() {
     heard = "";
     return show(ANSWER);
   }
-  if (jobBusy() || !jobCanTake()) {
-    replyText = "Notes are still saving. Try again.";
+  if (jobBusy() || netClaimed() || !jobCanTake()) {
+    replyText = "WiFi or Notes are busy. Try again.";
     heard = "";
     return show(ANSWER);
   }
