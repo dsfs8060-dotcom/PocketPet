@@ -190,11 +190,20 @@ static const char *sendTurn(int16_t *samples, size_t count) {
               if (dataAt + 8 > decoded || memcmp(audio + dataAt, "data", 4)) {
                 err = "Voice WAV has no audio data";
               } else {
+                const uint32_t formatRate = (uint32_t)audio[24] | (uint32_t)audio[25] << 8 |
+                                          (uint32_t)audio[26] << 16 | (uint32_t)audio[27] << 24;
                 dataAt += 8;
-                if (audio[22] != 1 || audio[34] != 16) {
-                  err = "Voice WAV must be mono 16-bit";
+                if (audio[20] != 1 || audio[21] != 0 || audio[22] != 1 || audio[23] != 0 ||
+                    audio[34] != 16 || audio[35] != 0 || formatRate != AUDIO_RATE) {
+                  err = "Voice WAV must be mono 16 kHz PCM";
                 } else if (audioPlayBegin()) {
-                  const size_t sampleCount = (decoded - dataAt) / sizeof(int16_t);
+                  const uint32_t declaredBytes = (uint32_t)audio[dataAt - 4] |
+                                                 (uint32_t)audio[dataAt - 3] << 8 |
+                                                 (uint32_t)audio[dataAt - 2] << 16 |
+                                                 (uint32_t)audio[dataAt - 1] << 24;
+                  const size_t available = decoded - dataAt;
+                  const size_t dataBytes = min(available, (size_t)declaredBytes);
+                  const size_t sampleCount = (dataBytes & ~1U) / sizeof(int16_t);
                   const int16_t *pcm = (const int16_t *)(audio + dataAt);
                   for (size_t sent = 0; sent < sampleCount; sent += 512) {
                     powerAlive();
