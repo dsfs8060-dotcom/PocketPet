@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   build:
@@ -56,3 +58,67 @@ jobs:
           path: voicechat-firmware/
           if-no-files-found: error
           retention-days: 30
+      - name: Prepare the browser installer page
+        shell: bash
+        run: |
+          set -e
+          mkdir -p pages/firmware
+          cp voicechat-firmware/* pages/firmware/
+          cat > pages/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>UniDex Voice Chat installer</title>
+            <script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+            <style>
+              body{font:16px system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 20px;line-height:1.55;color:#242424}
+              h1{line-height:1.15}section{border:1px solid #ddd;border-radius:14px;padding:20px;margin:20px 0}
+              button{font:600 16px system-ui;padding:12px 20px;border:0;border-radius:8px;cursor:pointer;background:#222;color:white;width:100%}
+              .muted{color:#555}.warn{color:#8a2c20}
+              esp-web-install-button{display:block;margin-top:18px}
+            </style>
+          </head>
+          <body>
+            <h1>UniDex Voice Chat</h1>
+            <p>Browser firmware installer for the Waveshare ESP32-S3-ePaper-1.54 V2.</p>
+            <ol>
+              <li>Use Chrome or Edge on Windows.</li>
+              <li>Connect the board with a USB-C data cable and wake its screen.</li>
+              <li>Choose <b>USB JTAG/serial debug unit</b> in the browser's port picker.</li>
+            </ol>
+            <section>
+              <h2>Update existing UniDex</h2>
+              <p>Recommended. Replaces the firmware but keeps saved Wi-Fi, keys, settings and SD-card files.</p>
+              <esp-web-install-button manifest="firmware/update.json">
+                <button slot="activate">Update and keep my data</button>
+                <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
+                <span slot="not-allowed">Open this page over HTTPS.</span>
+              </esp-web-install-button>
+            </section>
+            <section>
+              <h2 class="warn">New installation</h2>
+              <p class="warn">This erases the device's flash settings, including saved Wi-Fi credentials and API keys. Your SD card is separate.</p>
+              <esp-web-install-button manifest="firmware/install.json">
+                <button slot="activate">Install from scratch</button>
+                <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
+                <span slot="not-allowed">Open this page over HTTPS.</span>
+              </esp-web-install-button>
+            </section>
+          </body>
+          </html>
+          HTML
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
