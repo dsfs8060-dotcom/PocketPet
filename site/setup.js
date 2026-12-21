@@ -151,7 +151,7 @@ async function load() {
   const lang = s('note_lang').value;
   $('note_lang').value = [...$('note_lang').options].some(o => o.value === lang) ? lang : '';
   const langName = $('note_lang').value ? ', ' + $('note_lang').selectedOptions[0].textContent : '';
-  for (const name of ['openai_key', 'elevenlabs_key', 'anthropic_key', 'gh_token', 'cal_url']) {
+  for (const name of ['openai_key', 'elevenlabs_key', 'anthropic_key', 'gh_token', 'cal_url', 'voice_token']) {
     $(name).value = '';
     $(name).placeholder = s(name).set ? (s(name).value ? `saved (…${s(name).value})` : 'saved') : '';
   }
@@ -161,6 +161,7 @@ async function load() {
   $('transcribeSaved').textContent = (transcribe === 'elevenlabs' ? '· ElevenLabs' : '· OpenAI') + langName;
   $('githubSaved').textContent = s('gh_on').value === '1' ? '· on' : '· off';
   $('calendarSaved').textContent = s('cal_url').set ? '· saved' : '';
+  $('voiceSaved').textContent = s('voice_token').set ? '· saved' : '';
   $('cleanupSaved').textContent = cleanup === 'off' ? '· off' : cleanup === 'anthropic' ? '· Claude' : '· OpenAI';
   $('device').textContent = st.card
     ? `Connected. ${st.notes} note${st.notes === 1 ? '' : 's'} on the card${st.waiting ? `, ${st.waiting} waiting to sync` : ''}.`
@@ -203,6 +204,7 @@ const GROUPS = {
   github: { status: 'githubStatus', plain: ['gh_repo', 'gh_branch', 'gh_dir'], secret: ['gh_token'],
             extra: () => ({ gh_on: $('gh_on').checked ? '1' : '0' }) },
   calendar: { status: 'calendarStatus', plain: [], secret: ['cal_url'] },
+  voice: { status: 'voiceStatus', plain: [], secret: ['voice_token'] },
 };
 
 // The base64 body of the first certificate in a pasted PEM, or null if there isn't one.
