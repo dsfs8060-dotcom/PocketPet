@@ -15,6 +15,7 @@
 //   cleanup_model                        model name; empty = the provider's default
 //   gh_on                                "1" = push notes to GitHub
 //   gh_repo, gh_branch, gh_dir, gh_token owner/name, branch, folder in the repo, fine-grained token
+//   voice_token                          private bearer token for the UniDex Voice Chat server
 //   wifi_ca                              eduroam CA certificate (base64 body of the PEM); empty = not checked
 //   wifi2_* ... wifi5_*                  up to four more networks: _ssid, _pass, _user and _ca, as above
 //                                        (wifi_* is network 1; the device tries the one that worked last first)
