@@ -231,6 +231,16 @@ static void listen() {
     heard = "";
     return show(ANSWER);
   }
+  if (jobBusy() || !jobCanTake()) {
+    replyText = "Notes are still saving. Try again.";
+    heard = "";
+    return show(ANSWER);
+  }
+  if (const char *low = batteryTooLow()) {
+    replyText = low;
+    heard = "";
+    return show(ANSWER);
+  }
   int16_t *samples = nullptr;
   size_t count = 0;
   if (const char *why = recordWhileHeld(MAX_RECORD_SECONDS, samples, count)) {
